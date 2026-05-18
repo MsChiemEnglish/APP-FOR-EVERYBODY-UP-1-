@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Everybody Up Level 1 - Học Tiếng Anh Cho Bé Lớp 2</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#1E3A8A',
+                            yellow: '#F59E0B',
+                            pink: '#EC4899',
+                            light: '#F0F9FF',
+                            green: '#10B981',
+                            purple: '#8B5CF6',
+                            orange: '#F97316'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        display: ['Baloo 2', 'cursive'],
+                    },
+                    boxShadow: {
+                        'card': '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+                        'btn': '0 6px 0 0 rgba(0,0,0,0.2)',
+                        'btn-active': '0 0px 0 0 rgba(0,0,0,0.2)',
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                        'spin-slow': 'spin 4s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #E0F2FE;
+            background-image: radial-gradient(#bae6fd 2px, transparent 2px);
+            background-size: 30px 30px;
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Nunito', sans-serif;
+            color: #1E293B;
+        }
+
+        .kid-shadow {
+            box-shadow: 0 8px 0 0 rgba(0,0,0,0.15);
+            transition: all 0.1s ease;
+        }
+        .kid-shadow:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 0 rgba(0,0,0,0.15);
+        }
+
+        .btn-press:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 0 rgba(0,0,0,0.1);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes slideUp {
+            0% { transform: translateY(20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .slide-up {
+            animation: slideUp 0.3s ease-out forwards;
+        }
+
+        /* Custom Scrollbar for kids */
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #F59E0B; border-radius: 10px; border: 3px solid #f1f1f1;}
+        ::-webkit-scrollbar-thumb:hover { background: #D97706; }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;  
+            overflow: hidden;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const Illustration = ({ word = '', emoji = '⭐', className = "" }) => {
+            let w = word.toLowerCase().trim();
+            // Tự động suy luận từ emoji nếu không truyền tên tiếng Anh (dành cho phần game matching)
+            if (!w) {
+                if (emoji === '🪨') w = 'rock';
+                if (emoji === '🪢') w = 'jump rope';
+            }
+            
+            // Vẽ hình hòn đá SVG siêu dễ thương cho bé
+            if (w === 'rock') {
+                return (
+                    <svg className="w-16 h-16 md:w-20 md:h-20 mx-auto" viewBox="0 0 100 100">
+                        <path d="M20,70 C10,55 25,25 55,25 C75,25 85,40 85,60 C85,75 70,85 40,85 C25,85 20,80 20,70 Z" fill="#94A3B8" />
+                        <path d="M35,45 C35,35 50,30 60,35" stroke="#CBD5E1" strokeWidth="4" strokeLinecap="round" fill="none" />
+                        <path d="M30,70 C45,80 70,75 75,60" stroke="#64748B" strokeWidth="4" strokeLinecap="round" fill="none" />
+                        {/* Mắt dễ thương cho đá hoạt hình */}
+                        <circle cx="45" cy="50" r="4" fill="#1E293B" />
+                        <circle cx="60" cy="50" r="4" fill="#1E293B" />
+                        <path d="M48,58 Q52,62 56,58" stroke="#1E293B" strokeWidth="3" strokeLinecap="round" fill="none" />
+                    </svg>
+                );
+            }
+            
+            // Vẽ hình dây nhảy màu hồng rực rỡ cho bé
+            if (w === 'jump rope') {
+                return (
+                    <svg className="w-16 h-16 md:w-20 md:h-20 mx-auto" viewBox="0 0 100 100">
+                        <path d="M20,55 C30,85 70,85 80,55" fill="none" stroke="#EC4899" strokeWidth="5" strokeLinecap="round" strokeDasharray="6 5" />
+                        <rect x="13" y="38" width="8" height="20" rx="3" fill="#F59E0B" transform="rotate(-20 17 48)" />
+                        <rect x="79" y="38" width="8" height="20" rx="3" fill="#F59E0B" transform="rotate(20 83 48)" />
+                    </svg>
+                );
+            }
+            return <span className={className}>{emoji}</span>;
+        };
+
+        const CURRICULUM = [
+            {
+                id: 'welcome', title: 'WELCOME', subtitle: 'BASIC ENGLISH', icon: '🌟', color: 'brand-blue',
+                lessons: [
+                    {
+                        name: 'LESSON A - GREETINGS',
+                        vocab: [
+                            { en: 'hi', vi: 'xin chào', emoji: '👋' },
+                            { en: 'hello', vi: 'xin chào', emoji: '😊' },
+                            { en: 'name', vi: 'tên', emoji: '🪪' },
+                            { en: 'boy', vi: 'bạn nam', emoji: '👦' },
+                            { en: 'girl', vi: 'bạn nữ', emoji: '👧' }
+                        ],
+                        sentences: [
+                            { en: 'Hi. I’m Danny.', vi: 'Chào. Mình là Danny.' },
+                            { en: 'Hello. My name is Emma.', vi: 'Xin chào. Tên mình là Emma.' },
+                            { en: 'What’s your name?', vi: 'Bạn tên là gì?' },
+                            { en: 'My name is Ben.', vi: 'Tên mình là Ben.' }
+                        ],
+                        dialogue: { A: 'Hello. What’s your name?', B: 'My name is Emma.' }
+                    },
+                    {
+                        name: 'LESSON B - ASK AND ANSWER',
+                        vocab: [
+                            { en: 'ask', vi: 'hỏi', emoji: '❓' },
+                            { en: 'answer', vi: 'trả lời', emoji: '💬' },
+                            { en: 'friend', vi: 'bạn', emoji: '🧒' },
+                            { en: 'teacher', vi: 'giáo viên', emoji: '👩‍🏫' }
+                        ],
+                        sentences: [
+                            { en: 'What’s your name?', vi: 'Bạn tên là gì?' },
+                            { en: 'My name is Lisa.', vi: 'Tên mình là Lisa.' },
+                            { en: 'Nice to meet you.', vi: 'Rất vui được gặp bạn.' },
+                            { en: 'Nice to meet you, too.', vi: 'Mình cũng rất vui được gặp bạn.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON C - THE ALPHABET',
+                        alphabet: {
+                            uppercase: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'],
+                            lowercase: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z']
+                        },
+                        vocab: [
+                            { en: 'alphabet', vi: 'bảng chữ cái', emoji: '🔤' },
+                            { en: 'letter', vi: 'chữ cái', emoji: '✏️' },
+                            { en: 'song', vi: 'bài hát', emoji: '🎵' }
+                        ],
+                        sentences: [
+                            { en: 'This is the letter A.', vi: 'Đây là chữ A.' },
+                            { en: 'I can sing the alphabet song.', vi: 'Em có thể hát bài hát bảng chữ cái.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON D - CLASSROOM ACTIONS',
+                        vocab: [
+                            { en: 'listen', vi: 'lắng nghe', emoji: '👂' },
+                            { en: 'point', vi: 'chỉ', emoji: '👉' },
+                            { en: 'count', vi: 'đếm', emoji: '🔢' },
+                            { en: 'talk', vi: 'nói', emoji: '🗣️' },
+                            { en: 'ask', vi: 'hỏi', emoji: '🙋' },
+                            { en: 'answer', vi: 'trả lời', emoji: '💡' }
+                        ],
+                        sentences: [
+                            { en: 'Listen carefully.', vi: 'Hãy lắng nghe cẩn thận.' },
+                            { en: 'Point to the board.', vi: 'Chỉ vào bảng.' },
+                            { en: 'Count from one to ten.', vi: 'Đếm từ một đến mười.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'unit1', title: 'UNIT 1', subtitle: 'FIRST DAY', icon: '🎒', color: 'brand-yellow',
+                lessons: [
+                    {
+                        name: 'LESSON 1 - SCHOOL SUPPLIES',
+                        vocab: [
+                            { en: 'pen', vi: 'bút mực', emoji: '🖊️' },
+                            { en: 'pencil', vi: 'bút chì', emoji: '✏️' },
+                            { en: 'eraser', vi: 'cục tẩy', emoji: '🧽' },
+                            { en: 'ruler', vi: 'thước', emoji: '📏' },
+                            { en: 'pencil case', vi: 'hộp bút', emoji: '👝' },
+                            { en: 'backpack', vi: 'ba lô', emoji: '🎒' }
+                        ],
+                        sentences: [
+                            { en: 'What is it?', vi: 'Nó là gì?' },
+                            { en: 'It’s a pen.', vi: 'Nó là một cây bút.' },
+                            { en: 'It’s an eraser.', vi: 'Nó là một cục tẩy.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 2 - SCHOOL OBJECTS',
+                        vocab: [
+                            { en: 'book', vi: 'quyển sách', emoji: '📘' },
+                            { en: 'notebook', vi: 'quyển vở', emoji: '📓' },
+                            { en: 'desk', vi: 'bàn học', emoji: '🪑' },
+                            { en: 'chair', vi: 'ghế', emoji: '🪑' }
+                        ],
+                        sentences: [
+                            { en: 'It’s a book.', vi: 'Nó là một quyển sách.' },
+                            { en: 'It isn’t a notebook.', vi: 'Nó không phải là quyển vở.' },
+                            { en: 'It isn’t a desk.', vi: 'Nó không phải cái bàn.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 3 - I’M GREAT!',
+                        vocab: [
+                            { en: 'fine', vi: 'khỏe', emoji: '😊' },
+                            { en: 'good', vi: 'tốt', emoji: '👍' },
+                            { en: 'OK', vi: 'ổn', emoji: '👌' },
+                            { en: 'great', vi: 'tuyệt', emoji: '😄' }
+                        ],
+                        sentences: [
+                            { en: 'How are you?', vi: 'Bạn khỏe không?' },
+                            { en: 'I’m fine.', vi: 'Mình khỏe.' },
+                            { en: 'I’m good.', vi: 'Mình tốt.' },
+                            { en: 'I’m OK.', vi: 'Mình ổn.' },
+                            { en: 'I’m great!', vi: 'Mình rất tuyệt!' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 4 - SHAPES',
+                        vocab: [
+                            { en: 'circle', vi: 'hình tròn', emoji: '🔵' },
+                            { en: 'square', vi: 'hình vuông', emoji: '🟦' },
+                            { en: 'triangle', vi: 'hình tam giác', emoji: '🔺' },
+                            { en: 'rectangle', vi: 'hình chữ nhật', emoji: '▭' }
+                        ],
+                        sentences: [
+                            { en: 'Is it a circle?', vi: 'Nó có phải hình tròn không?' },
+                            { en: 'Yes, it is.', vi: 'Vâng, đúng rồi.' },
+                            { en: 'No, it isn’t.', vi: 'Không, không phải.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'unit2', title: 'UNIT 2', subtitle: 'ART CLASS', icon: '🎨', color: 'brand-pink',
+                lessons: [
+                    {
+                        name: 'LESSON 1 - ART SUPPLIES',
+                        vocab: [
+                            { en: 'paint', vi: 'màu vẽ', emoji: '🎨' },
+                            { en: 'paper', vi: 'giấy', emoji: '📄' },
+                            { en: 'chalk', vi: 'phấn', emoji: '🖍️' },
+                            { en: 'yarn', vi: 'sợi len', emoji: '🧶' },
+                            { en: 'glue', vi: 'keo dán', emoji: '🧴' },
+                            { en: 'tape', vi: 'băng dính', emoji: '📼' }
+                        ],
+                        sentences: [
+                            { en: 'What’s this?', vi: 'Đây là gì?' },
+                            { en: 'This is paint.', vi: 'Đây là màu vẽ.' },
+                            { en: 'This is yarn.', vi: 'Đây là sợi len.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 2 - COLORS',
+                        vocab: [
+                            { en: 'red', vi: 'màu đỏ', emoji: '🔴' },
+                            { en: 'yellow', vi: 'màu vàng', emoji: '🟡' },
+                            { en: 'blue', vi: 'màu xanh dương', emoji: '🔵' },
+                            { en: 'white', vi: 'màu trắng', emoji: '⚪' },
+                            { en: 'black', vi: 'màu đen', emoji: '⚫' }
+                        ],
+                        sentences: [
+                            { en: 'What color is it?', vi: 'Nó màu gì?' },
+                            { en: 'It’s red.', vi: 'Nó màu đỏ.' },
+                            { en: 'It’s blue.', vi: 'Nó màu xanh dương.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 3 - THE BLUE PAINT',
+                        vocab: [
+                            { en: 'share', vi: 'chia sẻ', emoji: '🤝' },
+                            { en: 'cool', vi: 'tuyệt', emoji: '😎' }
+                        ],
+                        sentences: [
+                            { en: 'This is my paint.', vi: 'Đây là màu của mình.' },
+                            { en: 'Let’s share.', vi: 'Chúng ta cùng chia sẻ nhé.' },
+                            { en: 'OK.', vi: 'Được thôi.' },
+                            { en: 'Cool!', vi: 'Tuyệt quá!' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 4 - MORE COLORS',
+                        vocab: [
+                            { en: 'green', vi: 'màu xanh lá', emoji: '🟢' },
+                            { en: 'purple', vi: 'màu tím', emoji: '🟣' },
+                            { en: 'orange', vi: 'màu cam', emoji: '🟠' },
+                            { en: 'pink', vi: 'màu hồng', emoji: '🌸' },
+                            { en: 'gray', vi: 'màu xám', emoji: '🪨' },
+                            { en: 'brown', vi: 'màu nâu', emoji: '🟤' }
+                        ],
+                        sentences: [
+                            { en: 'Blue and yellow make green.', vi: 'Xanh dương và vàng tạo thành màu xanh lá.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'checkup1', title: 'CHECK UP 1', subtitle: 'REVIEW U1 & U2', icon: '📝', color: 'brand-green',
+                lessons: [
+                    {
+                        name: 'REVIEW UNIT 1 & UNIT 2',
+                        isCheckUp: true,
+                        vocab: [
+                            { en: 'pen', vi: 'bút mực', emoji: '🖊️', category: 'School Supplies', branch: 'Unit 1' },
+                            { en: 'pencil', vi: 'bút chì', emoji: '✏️', category: 'School Supplies', branch: 'Unit 1' },
+                            { en: 'eraser', vi: 'cục tẩy', emoji: '🧽', category: 'School Supplies', branch: 'Unit 1' },
+                            { en: 'ruler', vi: 'thước', emoji: '📏', category: 'School Supplies', branch: 'Unit 1' },
+                            { en: 'pencil case', vi: 'hộp bút', emoji: '👝', category: 'School Supplies', branch: 'Unit 1' },
+                            { en: 'backpack', vi: 'ba lô', emoji: '🎒', category: 'School Supplies', branch: 'Unit 1' },
+                            { en: 'book', vi: 'quyển sách', emoji: '📘', category: 'School Objects', branch: 'Unit 1' },
+                            { en: 'notebook', vi: 'quyển vở', emoji: '📓', category: 'School Objects', branch: 'Unit 1' },
+                            { en: 'desk', vi: 'bàn học', emoji: '🪑', category: 'School Objects', branch: 'Unit 1' },
+                            { en: 'chair', vi: 'ghế', emoji: '🪑', category: 'School Objects', branch: 'Unit 1' },
+                            { en: 'fine', vi: 'khỏe', emoji: '😊', category: 'Feelings', branch: 'Unit 1' },
+                            { en: 'good', vi: 'tốt', emoji: '👍', category: 'Feelings', branch: 'Unit 1' },
+                            { en: 'OK', vi: 'ổn', emoji: '👌', category: 'Feelings', branch: 'Unit 1' },
+                            { en: 'great', vi: 'tuyệt', emoji: '😄', category: 'Feelings', branch: 'Unit 1' },
+                            { en: 'circle', vi: 'hình tròn', emoji: '🔵', category: 'Shapes', branch: 'Unit 1' },
+                            { en: 'square', vi: 'hình vuông', emoji: '🟦', category: 'Shapes', branch: 'Unit 1' },
+                            { en: 'triangle', vi: 'hình tam giác', emoji: '🔺', category: 'Shapes', branch: 'Unit 1' },
+                            { en: 'rectangle', vi: 'hình chữ nhật', emoji: '▭', category: 'Shapes', branch: 'Unit 1' },
+                            { en: 'paint', vi: 'màu vẽ', emoji: '🎨', category: 'Art Supplies', branch: 'Unit 2' },
+                            { en: 'paper', vi: 'giấy', emoji: '📄', category: 'Art Supplies', branch: 'Unit 2' },
+                            { en: 'chalk', vi: 'phấn', emoji: '🖍️', category: 'Art Supplies', branch: 'Unit 2' },
+                            { en: 'yarn', vi: 'sợi len', emoji: '🧶', category: 'Art Supplies', branch: 'Unit 2' },
+                            { en: 'glue', vi: 'keo dán', emoji: '🧴', category: 'Art Supplies', branch: 'Unit 2' },
+                            { en: 'tape', vi: 'băng dính', emoji: '📼', category: 'Art Supplies', branch: 'Unit 2' },
+                            { en: 'red', vi: 'màu đỏ', emoji: '🔴', category: 'Colors', branch: 'Unit 2' },
+                            { en: 'yellow', vi: 'màu vàng', emoji: '🟡', category: 'Colors', branch: 'Unit 2' },
+                            { en: 'blue', vi: 'màu xanh dương', emoji: '🔵', category: 'Colors', branch: 'Unit 2' },
+                            { en: 'white', vi: 'màu trắng', emoji: '⚪', category: 'Colors', branch: 'Unit 2' },
+                            { en: 'black', vi: 'màu đen', emoji: '⚫', category: 'Colors', branch: 'Unit 2' },
+                            { en: 'green', vi: 'màu xanh lá', emoji: '🟢', category: 'Colors', branch: 'Unit 2' },
+                            { en: 'purple', vi: 'màu tím', emoji: '🟣', category: 'Colors', branch: 'Unit 2' },
+                            { en: 'orange', vi: 'màu cam', emoji: '🟠', category: 'Colors', branch: 'Unit 2' },
+                            { en: 'pink', vi: 'màu hồng', emoji: '🌸', category: 'Colors', branch: 'Unit 2' },
+                            { en: 'gray', vi: 'màu xám', emoji: '🪨', category: 'Colors', branch: 'Unit 2' },
+                            { en: 'brown', vi: 'màu nâu', emoji: '🟤', category: 'Colors', branch: 'Unit 2' }
+                        ],
+                        sentences: [
+                            { en: 'What is it? - It’s a pen.', vi: 'Nó là gì? - Nó là một cây bút.' },
+                            { en: 'How are you? - I’m fine.', vi: 'Bạn khỏe không? - Mình khỏe.' },
+                            { en: 'Is it a circle? - Yes, it is.', vi: 'Nó có phải hình tròn không? - Vâng, đúng thế.' },
+                            { en: 'What color is it? - It’s red.', vi: 'Nó màu gì? - Nó màu đỏ.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'phonics1', title: 'PHONICS 1', subtitle: 'ALPHABET SOUNDS', icon: '🔤', color: 'brand-blue',
+                lessons: [
+                    {
+                        name: 'LESSON 1 - SOUNDS B, P, T, D, M, N',
+                        isPhonics: true,
+                        phonics: [
+                            { sound: 'b', examples: [{ en: 'bag', vi: 'cái túi', emoji: '🎒' }, { en: 'bug', vi: 'con bọ', emoji: '🐞' }] },
+                            { sound: 'p', examples: [{ en: 'pop', vi: 'tiếng bóng nổ', emoji: '💥' }, { en: 'pit', vi: 'cái hố', emoji: '🕳️' }] },
+                            { sound: 't', examples: [{ en: 'top', vi: 'con quay', emoji: '🪀' }, { en: 'tag', vi: 'nhãn mác', emoji: '🏷️' }] },
+                            { sound: 'd', examples: [{ en: 'dad', vi: 'bố', emoji: '👨' }, { en: 'dig', vi: 'đào bới', emoji: '⛏️' }] },
+                            { sound: 'm', examples: [{ en: 'mat', vi: 'tấm thảm', emoji: '🧘' }, { en: 'mud', vi: 'bùn đất', emoji: '🟫' }] },
+                            { sound: 'n', examples: [{ en: 'nap', vi: 'giấc ngủ trưa', emoji: '😴' }, { en: 'nod', vi: 'gật đầu', emoji: '🙇' }] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'unit3', title: 'UNIT 3', subtitle: 'BIRTHDAY PARTY', icon: '🎂', color: 'brand-purple',
+                lessons: [
+                    {
+                        name: 'LESSON 1 - NUMBERS & AGE',
+                        vocab: [
+                            { en: 'one', vi: 'một', emoji: '1️⃣' }, { en: 'two', vi: 'hai', emoji: '2️⃣' },
+                            { en: 'three', vi: 'ba', emoji: '3️⃣' }, { en: 'four', vi: 'bốn', emoji: '4️⃣' },
+                            { en: 'five', vi: 'năm', emoji: '5️⃣' }, { en: 'six', vi: 'sáu', emoji: '6️⃣' },
+                            { en: 'seven', vi: 'bảy', emoji: '7️⃣' }, { en: 'eight', vi: 'tám', emoji: '8️⃣' },
+                            { en: 'nine', vi: 'chín', emoji: '9️⃣' }, { en: 'ten', vi: 'mười', emoji: '🔟' },
+                            { en: 'eleven', vi: 'mười một', emoji: '1️⃣1️⃣' }, { en: 'twelve', vi: 'mười hai', emoji: '1️⃣2️⃣' }
+                        ],
+                        sentences: [
+                            { en: 'I’m seven.', vi: 'Mình bảy tuổi.' },
+                            { en: 'How old are you?', vi: 'Bạn bao nhiêu tuổi?' },
+                            { en: 'I’m eight.', vi: 'Mình tám tuổi.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 2 - TOYS',
+                        vocab: [
+                            { en: 'doll', vi: 'búp bê', emoji: '🧸' }, { en: 'dolls', vi: 'những con búp bê', emoji: '🧸🧸' },
+                            { en: 'ball', vi: 'quả bóng', emoji: '⚽' }, { en: 'balls', vi: 'những quả bóng', emoji: '⚽⚽' },
+                            { en: 'car', vi: 'ô tô', emoji: '🚗' }, { en: 'kite', vi: 'cánh diều', emoji: '🪁' },
+                            { en: 'kites', vi: 'những cánh diều', emoji: '🪁🪁' }
+                        ],
+                        sentences: [
+                            { en: 'How many dolls?', vi: 'Có bao nhiêu búp bê?' },
+                            { en: 'One doll.', vi: 'Một con búp bê.' },
+                            { en: 'Two dolls.', vi: 'Hai con búp bê.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 3 - STORY',
+                        vocab: [
+                            { en: 'turn', vi: 'lượt', emoji: '🔄' },
+                            { en: 'thank you', vi: 'cảm ơn', emoji: '❤️' }
+                        ],
+                        sentences: [
+                            { en: 'It’s your turn.', vi: 'Đến lượt bạn.' },
+                            { en: 'Thank you.', vi: 'Cảm ơn bạn.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 4 - MY TOYS',
+                        vocab: [
+                            { en: 'game', vi: 'trò chơi', emoji: '🎮' },
+                            { en: 'marble', vi: 'viên bi', emoji: '🔮' },
+                            { en: 'puzzle', vi: 'trò xếp hình', emoji: '🧩' },
+                            { en: 'card', vi: 'thẻ bài', emoji: '🃏' }
+                        ],
+                        sentences: [
+                            { en: 'I have one game.', vi: 'Mình có một trò chơi.' },
+                            { en: 'I have two games.', vi: 'Mình có hai trò chơi.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'unit4', title: 'UNIT 4', subtitle: 'HOME', icon: '🏠', color: 'brand-orange',
+                lessons: [
+                    {
+                        name: 'LESSON 1 - FAMILY',
+                        vocab: [
+                            { en: 'mother', vi: 'mẹ', emoji: '👩' }, { en: 'father', vi: 'bố', emoji: '👨' },
+                            { en: 'brother', vi: 'anh/em trai', emoji: '👦' }, { en: 'sister', vi: 'chị/em gái', emoji: '👧' },
+                            { en: 'grandmother', vi: 'bà', emoji: '👵' }, { en: 'grandfather', vi: 'ông', emoji: '👴' }
+                        ],
+                        sentences: [
+                            { en: 'This is my mother.', vi: 'Đây là mẹ của mình.' },
+                            { en: 'Who’s this?', vi: 'Đây là ai?' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 2 - FOOD',
+                        vocab: [
+                            { en: 'juice', vi: 'nước ép', emoji: '🧃' }, { en: 'chicken', vi: 'thịt gà', emoji: '🍗' },
+                            { en: 'fish', vi: 'cá', emoji: '🐟' }, { en: 'ice cream', vi: 'kem', emoji: '🍦' }
+                        ],
+                        sentences: [
+                            { en: 'I like juice.', vi: 'Mình thích nước ép.' },
+                            { en: 'I don’t like juice.', vi: 'Mình không thích nước ép.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 3 - STORY',
+                        vocab: [
+                            { en: 'cookie', vi: 'bánh quy', emoji: '🍪' }
+                        ],
+                        sentences: [
+                            { en: 'I have three cookies.', vi: 'Mình có ba cái bánh quy.' },
+                            { en: 'Here you are.', vi: 'Đây, của bạn đây.' },
+                            { en: 'Thank you.', vi: 'Cảm ơn bạn.' },
+                            { en: 'You’re welcome.', vi: 'Không có gì.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 4 - FOOD 2',
+                        vocab: [
+                            { en: 'pizza', vi: 'pizza', emoji: '🍕' }, { en: 'rice', vi: 'cơm', emoji: '🍚' },
+                            { en: 'cake', vi: 'bánh', emoji: '🎂' }, { en: 'bread', vi: 'bánh mì', emoji: '🍞' }
+                        ],
+                        sentences: [
+                            { en: 'What’s this?', vi: 'Đây là gì?' },
+                            { en: 'This is pizza.', vi: 'Đây là pizza.' },
+                            { en: 'I like pizza.', vi: 'Mình thích pizza.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'checkup2', title: 'CHECK UP 2', subtitle: 'REVIEW U3 & U4', icon: '📝', color: 'brand-green',
+                lessons: [
+                    {
+                        name: 'REVIEW UNIT 3 & UNIT 4',
+                        isCheckUp: true,
+                        vocab: [
+                            { en: 'one', vi: 'một', emoji: '1️⃣', category: 'Numbers', branch: 'Unit 3' },
+                            { en: 'two', vi: 'hai', emoji: '2️⃣', category: 'Numbers', branch: 'Unit 3' },
+                            { en: 'three', vi: 'ba', emoji: '3️⃣', category: 'Numbers', branch: 'Unit 3' },
+                            { en: 'four', vi: 'bốn', emoji: '4️⃣', category: 'Numbers', branch: 'Unit 3' },
+                            { en: 'five', vi: 'năm', emoji: '5️⃣', category: 'Numbers', branch: 'Unit 3' },
+                            { en: 'six', vi: 'sáu', emoji: '6️⃣', category: 'Numbers', branch: 'Unit 3' },
+                            { en: 'seven', vi: 'bảy', emoji: '7️⃣', category: 'Numbers', branch: 'Unit 3' },
+                            { en: 'eight', vi: 'tám', emoji: '8️⃣', category: 'Numbers', branch: 'Unit 3' },
+                            { en: 'nine', vi: 'chín', emoji: '9️⃣', category: 'Numbers', branch: 'Unit 3' },
+                            { en: 'ten', vi: 'mười', emoji: '🔟', category: 'Numbers', branch: 'Unit 3' },
+                            { en: 'eleven', vi: 'mười một', emoji: '1️⃣1️⃣', category: 'Numbers', branch: 'Unit 3' },
+                            { en: 'twelve', vi: 'mười hai', emoji: '1️⃣2️⃣', category: 'Numbers', branch: 'Unit 3' },
+                            { en: 'doll', vi: 'búp bê', emoji: '🧸', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'dolls', vi: 'những con búp bê', emoji: '🧸🧸', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'ball', vi: 'quả bóng', emoji: '⚽', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'balls', vi: 'những quả bóng', emoji: '⚽⚽', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'car', vi: 'ô tô', emoji: '🚗', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'kite', vi: 'cánh diều', emoji: '🪁', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'kites', vi: 'những cánh diều', emoji: '🪁🪁', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'turn', vi: 'lượt', emoji: '🔄', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'thank you', vi: 'cảm ơn', emoji: '❤️', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'game', vi: 'trò chơi', emoji: '🎮', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'marble', vi: 'viên bi', emoji: '🔮', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'puzzle', vi: 'trò xếp hình', emoji: '🧩', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'card', vi: 'thẻ bài', emoji: '🃏', category: 'Toys', branch: 'Unit 3' },
+                            { en: 'mother', vi: 'mẹ', emoji: '👩', category: 'Family', branch: 'Unit 4' },
+                            { en: 'father', vi: 'bố', emoji: '👨', category: 'Family', branch: 'Unit 4' },
+                            { en: 'brother', vi: 'anh/em trai', emoji: '👦', category: 'Family', branch: 'Unit 4' },
+                            { en: 'sister', vi: 'chị/em gái', emoji: '👧', category: 'Family', branch: 'Unit 4' },
+                            { en: 'grandmother', vi: 'bà', emoji: '👵', category: 'Family', branch: 'Unit 4' },
+                            { en: 'grandfather', vi: 'ông', emoji: '👴', category: 'Family', branch: 'Unit 4' },
+                            { en: 'juice', vi: 'nước ép', emoji: '🧃', category: 'Food', branch: 'Unit 4' },
+                            { en: 'chicken', vi: 'thịt gà', emoji: '🍗', category: 'Food', branch: 'Unit 4' },
+                            { en: 'fish', vi: 'cá', emoji: '🐟', category: 'Food', branch: 'Unit 4' },
+                            { en: 'ice cream', vi: 'kem', emoji: '🍦', category: 'Food', branch: 'Unit 4' },
+                            { en: 'cookie', vi: 'bánh quy', emoji: '🍪', category: 'Food', branch: 'Unit 4' },
+                            { en: 'pizza', vi: 'pizza', emoji: '🍕', category: 'Food', branch: 'Unit 4' },
+                            { en: 'rice', vi: 'cơm', emoji: '🍚', category: 'Food', branch: 'Unit 4' },
+                            { en: 'cake', vi: 'bánh', emoji: '🎂', category: 'Food', branch: 'Unit 4' },
+                            { en: 'bread', vi: 'bánh mì', emoji: '🍞', category: 'Food', branch: 'Unit 4' }
+                        ],
+                        sentences: [
+                            { en: 'I’m seven.', vi: 'Mình bảy tuổi.' },
+                            { en: 'How old are you? - I’m eight.', vi: 'Bạn bao nhiêu tuổi? - Mình tám tuổi.' },
+                            { en: 'How many dolls? - Two dolls.', vi: 'Có bao nhiêu búp bê? - Hai búp bê.' },
+                            { en: 'It’s your turn. - Thank you.', vi: 'Đến lượt bạn. - Cảm ơn.' },
+                            { en: 'I have one game.', vi: 'Mình có một trò chơi.' },
+                            { en: 'This is my mother.', vi: 'Đây là mẹ của mình.' },
+                            { en: 'Who’s this?', vi: 'Đây là ai?' },
+                            { en: 'I like juice.', vi: 'Mình thích nước ép.' },
+                            { en: 'I don’t like juice.', vi: 'Mình không thích nước ép.' },
+                            { en: 'I have three cookies.', vi: 'Mình có ba cái bánh quy.' },
+                            { en: 'Here you are.', vi: 'Đây, của bạn đây.' },
+                            { en: 'You’re welcome.', vi: 'Không có gì.' },
+                            { en: 'What’s this? - This is pizza.', vi: 'Đây là gì? - Đây là pizza.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'phonics2', title: 'PHONICS 2', subtitle: 'SHORT VOWELS', icon: '🔤', color: 'brand-purple',
+                lessons: [
+                    {
+                        name: 'LESSON 1 - SHORT VOWELS A, E, I, O, U',
+                        isPhonics: true,
+                        phonics: [
+                            { sound: 'a', examples: [{ en: 'bat', vi: 'con dơi', emoji: '🦇' }, { en: 'map', vi: 'bản đồ', emoji: '🗺️' }] },
+                            { sound: 'e', examples: [{ en: 'net', vi: 'cái lưới', emoji: '🥅' }, { en: 'bed', vi: 'cái giường', emoji: '🛏️' }] },
+                            { sound: 'i', examples: [{ en: 'pin', vi: 'đinh ghim', emoji: '📌' }, { en: 'bib', vi: 'yếm dãi', emoji: '👶' }] },
+                            { sound: 'o', examples: [{ en: 'mop', vi: 'cây lau nhà', emoji: '🧹' }, { en: 'pot', vi: 'cái nồi', emoji: '🍲' }] },
+                            { sound: 'u', examples: [{ en: 'tub', vi: 'bồn tắm', emoji: '🛁' }, { en: 'nut', vi: 'hạt dẻ', emoji: '🥜' }] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'unit5', title: 'UNIT 5', subtitle: 'THE PARK', icon: '🌳', color: 'brand-green',
+                lessons: [
+                    {
+                        name: 'LESSON 1 - NATURE',
+                        vocab: [
+                            { en: 'flower', vi: 'hoa', emoji: '🌻' },
+                            { en: 'tree', vi: 'cây', emoji: '🌳' },
+                            { en: 'rock', vi: 'đá', emoji: '🪨' },
+                            { en: 'river', vi: 'sông', emoji: '🏞️' },
+                            { en: 'hill', vi: 'đồi', emoji: '⛰️' },
+                            { en: 'lake', vi: 'hồ', emoji: '💧' }
+                        ],
+                        sentences: [
+                            { en: 'What can you see?', vi: 'Bạn có thể thấy gì?' },
+                            { en: 'I can see a flower.', vi: 'Mình có thể thấy một bông hoa.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 2 - PLAY TIME',
+                        vocab: [
+                            { en: 'play soccer', vi: 'chơi bóng đá', emoji: '⚽' },
+                            { en: 'jump rope', vi: 'nhảy dây', emoji: '🪢' },
+                            { en: 'fly a kite', vi: 'thả diều', emoji: '🪁' },
+                            { en: 'ride a bike', vi: 'đạp xe', emoji: '🚲' }
+                        ],
+                        sentences: [
+                            { en: 'I can play soccer.', vi: 'Mình có thể chơi bóng đá.' },
+                            { en: 'I can’t play soccer.', vi: 'Mình không thể chơi bóng đá.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 3 - STORY',
+                        vocab: [
+                            { en: 'help', vi: 'giúp đỡ', emoji: '🆘' },
+                            { en: 'thanks', vi: 'cảm ơn', emoji: '🙏' }
+                        ],
+                        sentences: [
+                            { en: 'Please help me.', vi: 'Làm ơn giúp mình.' },
+                            { en: 'Thanks, dad.', vi: 'Cảm ơn bố.' },
+                            { en: 'You’re welcome.', vi: 'Không có gì.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 4 - ANIMALS',
+                        vocab: [
+                            { en: 'turtle', vi: 'rùa', emoji: '🐢' }, { en: 'frog', vi: 'ếch', emoji: '🐸' },
+                            { en: 'spider', vi: 'nhện', emoji: '🕷️' }, { en: 'ant', vi: 'kiến', emoji: '🐜' }
+                        ],
+                        sentences: [
+                            { en: 'Can you see a turtle?', vi: 'Bạn có thấy một con rùa không?' },
+                            { en: 'Yes, I can.', vi: 'Có, mình thấy.' },
+                            { en: 'No, I can’t.', vi: 'Không, mình không thấy.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'unit6', title: 'UNIT 6', subtitle: 'THE ZOO', icon: '🦁', color: 'brand-yellow',
+                lessons: [
+                    {
+                        name: 'LESSON 1 - ZOO ANIMALS',
+                        vocab: [
+                            { en: 'monkey', vi: 'khỉ', emoji: '🐒' }, { en: 'tiger', vi: 'hổ', emoji: '🐅' },
+                            { en: 'elephant', vi: 'voi', emoji: '🐘' }, { en: 'bear', vi: 'gấu', emoji: '🐻' },
+                            { en: 'kangaroo', vi: 'chuột túi', emoji: '🦘' }, { en: 'penguin', vi: 'chim cánh cụt', emoji: '🐧' }
+                        ],
+                        sentences: [
+                            { en: 'Where is the monkey?', vi: 'Con khỉ ở đâu?' },
+                            { en: 'It’s on the rock.', vi: 'Nó ở trên tảng đá.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 2 - ANIMAL POSITIONS',
+                        vocab: [
+                            { en: 'snake', vi: 'rắn', emoji: '🐍' }, { en: 'giraffe', vi: 'hươu cao cổ', emoji: '🦒' },
+                            { en: 'lion', vi: 'sư tử', emoji: '🦁' }, { en: 'zebra', vi: 'ngựa vằn', emoji: '🦓' }
+                        ],
+                        sentences: [
+                            { en: 'Where are the snakes?', vi: 'Những con rắn ở đâu?' },
+                            { en: 'They’re on the rock.', vi: 'Chúng ở trên tảng đá.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 3 - STORY',
+                        vocab: [
+                            { en: 'sorry', vi: 'xin lỗi', emoji: '😔' },
+                            { en: 'OK', vi: 'ổn', emoji: '👍' }
+                        ],
+                        sentences: [
+                            { en: 'I’m sorry.', vi: 'Mình xin lỗi.' },
+                            { en: 'That’s OK.', vi: 'Không sao đâu.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 4 - ANIMAL ACTIONS',
+                        vocab: [
+                            { en: 'run', vi: 'chạy', emoji: '🏃' }, { en: 'hop', vi: 'nhảy', emoji: '🐇' },
+                            { en: 'swim', vi: 'bơi', emoji: '🏊' }, { en: 'walk', vi: 'đi bộ', emoji: '🚶' }
+                        ],
+                        sentences: [
+                            { en: 'Can zebras run?', vi: 'Ngựa vằn có thể chạy không?' },
+                            { en: 'Yes, they can.', vi: 'Có, chúng có thể.' },
+                            { en: 'No, they can’t.', vi: 'Không, chúng không thể.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'checkup3', title: 'CHECK UP 3', subtitle: 'REVIEW U5 & U6', icon: '📝', color: 'brand-blue',
+                lessons: [
+                    {
+                        name: 'REVIEW UNIT 5 & UNIT 6',
+                        isCheckUp: true,
+                        vocab: [
+                            { en: 'flower', vi: 'hoa', emoji: '🌻', category: 'Nature', branch: 'Unit 5' },
+                            { en: 'tree', vi: 'cây', emoji: '🌳', category: 'Nature', branch: 'Unit 5' },
+                            { en: 'rock', vi: 'đá', emoji: '🪨', category: 'Nature', branch: 'Unit 5' },
+                            { en: 'river', vi: 'sông', emoji: '🏞️', category: 'Nature', branch: 'Unit 5' },
+                            { en: 'hill', vi: 'đồi', emoji: '⛰️', category: 'Nature', branch: 'Unit 5' },
+                            { en: 'lake', vi: 'hồ', emoji: '💧', category: 'Nature', branch: 'Unit 5' },
+                            { en: 'play soccer', vi: 'chơi bóng đá', emoji: '⚽', category: 'Play Actions', branch: 'Unit 5' },
+                            { en: 'jump rope', vi: 'nhảy dây', emoji: '🪢', category: 'Play Actions', branch: 'Unit 5' },
+                            { en: 'fly a kite', vi: 'thả diều', emoji: '🪁', category: 'Play Actions', branch: 'Unit 5' },
+                            { en: 'ride a bike', vi: 'đạp xe', emoji: '🚲', category: 'Play Actions', branch: 'Unit 5' },
+                            { en: 'help', vi: 'giúp đỡ', emoji: '🆘', category: 'Animals', branch: 'Unit 5' },
+                            { en: 'thanks', vi: 'cảm ơn', emoji: '🙏', category: 'Animals', branch: 'Unit 5' },
+                            { en: 'turtle', vi: 'rùa', emoji: '🐢', category: 'Animals', branch: 'Unit 5' },
+                            { en: 'frog', vi: 'ếch', emoji: '🐸', category: 'Animals', branch: 'Unit 5' },
+                            { en: 'spider', vi: 'nhện', emoji: '🕷️', category: 'Animals', branch: 'Unit 5' },
+                            { en: 'ant', vi: 'kiến', emoji: '🐜', category: 'Animals', branch: 'Unit 5' },
+                            { en: 'monkey', vi: 'khỉ', emoji: '🐒', category: 'Zoo Animals', branch: 'Unit 6' },
+                            { en: 'tiger', vi: 'hổ', emoji: '🐅', category: 'Zoo Animals', branch: 'Unit 6' },
+                            { en: 'elephant', vi: 'voi', emoji: '🐘', category: 'Zoo Animals', branch: 'Unit 6' },
+                            { en: 'bear', vi: 'gấu', emoji: '🐻', category: 'Zoo Animals', branch: 'Unit 6' },
+                            { en: 'kangaroo', vi: 'chuột túi', emoji: '🦘', category: 'Zoo Animals', branch: 'Unit 6' },
+                            { en: 'penguin', vi: 'chim cánh cụt', emoji: '🐧', category: 'Zoo Animals', branch: 'Unit 6' },
+                            { en: 'snake', vi: 'rắn', emoji: '🐍', category: 'Zoo Animals', branch: 'Unit 6' },
+                            { en: 'giraffe', vi: 'hươu cao cổ', emoji: '🦒', category: 'Zoo Animals', branch: 'Unit 6' },
+                            { en: 'lion', vi: 'sư tử', emoji: '🦁', category: 'Zoo Animals', branch: 'Unit 6' },
+                            { en: 'zebra', vi: 'ngựa vằn', emoji: '🦓', category: 'Zoo Animals', branch: 'Unit 6' },
+                            { en: 'sorry', vi: 'xin lỗi', emoji: '😔', category: 'Zoo Actions', branch: 'Unit 6' },
+                            { en: 'OK', vi: 'ổn', emoji: '👍', category: 'Zoo Actions', branch: 'Unit 6' },
+                            { en: 'run', vi: 'chạy', emoji: '🏃', category: 'Zoo Actions', branch: 'Unit 6' },
+                            { en: 'hop', vi: 'nhảy', emoji: '🐇', category: 'Zoo Actions', branch: 'Unit 6' },
+                            { en: 'swim', vi: 'bơi', emoji: '🏊', category: 'Zoo Actions', branch: 'Unit 6' },
+                            { en: 'walk', vi: 'đi bộ', emoji: '🚶', category: 'Zoo Actions', branch: 'Unit 6' }
+                        ],
+                        sentences: [
+                            { en: 'What can you see? - I can see a flower.', vi: 'Bạn có thể thấy gì? - Mình thấy một bông hoa.' },
+                            { en: 'I can play soccer.', vi: 'Mình có thể chơi bóng đá.' },
+                            { en: 'I can’t play soccer.', vi: 'Mình không thể chơi bóng đá.' },
+                            { en: 'Please help me.', vi: 'Làm ơn giúp mình.' },
+                            { en: 'Can you see a turtle? - Yes, I can.', vi: 'Bạn có thấy rùa không? - Có, mình thấy.' },
+                            { en: 'Where is the monkey? - It’s on the rock.', vi: 'Khỉ ở đâu? - Nó ở trên đá.' },
+                            { en: 'Where are the snakes? - They’re on the rock.', vi: 'Những con rắn ở đâu? - Chúng ở trên tảng đá.' },
+                            { en: 'I’m sorry. - That’s OK.', vi: 'Mình xin lỗi. - Không sao đâu.' },
+                            { en: 'Can zebras run? - Yes, they can.', vi: 'Ngựa vằn chạy được không? - Có, chúng chạy được.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'phonics3', title: 'PHONICS 3', subtitle: 'CONSONANTS', icon: '🔤', color: 'brand-yellow',
+                lessons: [
+                    {
+                        name: 'LESSON 1 - CONSONANTS F, V, S, Z',
+                        isPhonics: true,
+                        phonics: [
+                            { sound: 'f', examples: [{ en: 'fan', vi: 'cái quạt', emoji: '🪭' }] },
+                            { sound: 'v', examples: [{ en: 'van', vi: 'xe tải nhỏ', emoji: '🚐' }] },
+                            { sound: 's', examples: [{ en: 'sun', vi: 'mặt trời', emoji: '☀️' }] },
+                            { sound: 'z', examples: [{ en: 'zip', vi: 'khóa kéo', emoji: '🤐' }] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'unit7', title: 'UNIT 7', subtitle: 'SCIENCE DAY', icon: '🔬', color: 'brand-blue',
+                lessons: [
+                    {
+                        name: 'LESSON 1 - BODY PARTS',
+                        vocab: [
+                            { en: 'arm', vi: 'cánh tay', emoji: '💪' }, { en: 'hand', vi: 'bàn tay', emoji: '🖐️' },
+                            { en: 'finger', vi: 'ngón tay', emoji: '👆' }, { en: 'leg', vi: 'chân', emoji: '🦵' },
+                            { en: 'foot', vi: 'bàn chân', emoji: '🦶' }, { en: 'toe', vi: 'ngón chân', emoji: '👣' }
+                        ],
+                        sentences: [
+                            { en: 'What’s this?', vi: 'Đây là gì?' },
+                            { en: 'This is my arm.', vi: 'Đây là cánh tay của mình.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 2 - MY FACE',
+                        vocab: [
+                            { en: 'eye', vi: 'mắt', emoji: '👁️' }, { en: 'nose', vi: 'mũi', emoji: '👃' },
+                            { en: 'mouth', vi: 'miệng', emoji: '👄' }, { en: 'ear', vi: 'tai', emoji: '👂' }
+                        ],
+                        sentences: [
+                            { en: 'Is this my eye?', vi: 'Đây có phải mắt của mình không?' },
+                            { en: 'Yes, it is.', vi: 'Vâng, đúng vậy.' },
+                            { en: 'No, it isn’t.', vi: 'Không, không phải.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 3 - STORY',
+                        vocab: [
+                            { en: 'excuse me', vi: 'xin lỗi', emoji: '🙋' },
+                            { en: 'thank you', vi: 'cảm ơn', emoji: '❤️' }
+                        ],
+                        sentences: [
+                            { en: 'Excuse me.', vi: 'Xin lỗi cho mình hỏi.' },
+                            { en: 'Sure.', vi: 'Chắc chắn rồi.' },
+                            { en: 'Thank you.', vi: 'Cảm ơn bạn.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 4 - HEALTHY HABITS',
+                        vocab: [
+                            { en: 'wash my face', vi: 'rửa mặt', emoji: '🚿' }, { en: 'wash my hands', vi: 'rửa tay', emoji: '🧼' },
+                            { en: 'brush my hair', vi: 'chải tóc', emoji: '💇' }, { en: 'brush my teeth', vi: 'đánh răng', emoji: '🪥' }
+                        ],
+                        sentences: [
+                            { en: 'I can wash my face.', vi: 'Mình có thể rửa mặt.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'unit8', title: 'UNIT 8', subtitle: 'THE TOY STORE', icon: '🏪', color: 'brand-pink',
+                lessons: [
+                    {
+                        name: 'LESSON 1 - DESCRIBING THINGS',
+                        vocab: [
+                            { en: 'old', vi: 'cũ', emoji: '🕰️' }, { en: 'new', vi: 'mới', emoji: '✨' },
+                            { en: 'big', vi: 'to', emoji: '🐘' }, { en: 'small', vi: 'nhỏ', emoji: '🐁' },
+                            { en: 'long', vi: 'dài', emoji: '📏' }, { en: 'short', vi: 'ngắn', emoji: '🤏' }
+                        ],
+                        sentences: [
+                            { en: 'That’s an old bike.', vi: 'Kia là một chiếc xe đạp cũ.' },
+                            { en: 'Those are new bikes.', vi: 'Kia là những chiếc xe đạp mới.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 2 - ADJECTIVES',
+                        vocab: [
+                            { en: 'fast', vi: 'nhanh', emoji: '🚀' }, { en: 'slow', vi: 'chậm', emoji: '🐢' },
+                            { en: 'noisy', vi: 'ồn ào', emoji: '🔊' }, { en: 'quiet', vi: 'yên tĩnh', emoji: '🤫' }
+                        ],
+                        sentences: [
+                            { en: 'Is that a fast car?', vi: 'Kia có phải một chiếc xe hơi nhanh không?' },
+                            { en: 'Yes, it is.', vi: 'Vâng, đúng vậy.' },
+                            { en: 'No, it isn’t.', vi: 'Không, không phải.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 3 - STORY',
+                        vocab: [
+                            { en: 'quiet', vi: 'yên lặng', emoji: '🤫' },
+                            { en: 'sorry', vi: 'xin lỗi', emoji: '😔' }
+                        ],
+                        sentences: [
+                            { en: 'Please be quiet.', vi: 'Làm ơn giữ yên lặng.' },
+                            { en: 'OK. I’m sorry.', vi: 'Vâng. Mình xin lỗi.' }
+                        ]
+                    },
+                    {
+                        name: 'LESSON 4 - TRANSPORTATION',
+                        vocab: [
+                            { en: 'bus', vi: 'xe buýt', emoji: '🚌' }, { en: 'truck', vi: 'xe tải', emoji: '🚚' },
+                            { en: 'train', vi: 'tàu hỏa', emoji: '🚆' }, { en: 'boat', vi: 'thuyền', emoji: '⛵' }
+                        ],
+                        sentences: [
+                            { en: 'What are these?', vi: 'Đây là những gì?' },
+                            { en: 'They’re new buses.', vi: 'Chúng là những chiếc xe buýt mới.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'checkup4', title: 'CHECK UP 4', subtitle: 'REVIEW U7 & U8', icon: '📝', color: 'brand-orange',
+                lessons: [
+                    {
+                        name: 'REVIEW UNIT 7 & UNIT 8',
+                        isCheckUp: true,
+                        vocab: [
+                            { en: 'arm', vi: 'cánh tay', emoji: '💪', category: 'Body Parts', branch: 'Unit 7' },
+                            { en: 'hand', vi: 'bàn tay', emoji: '🖐️', category: 'Body Parts', branch: 'Unit 7' },
+                            { en: 'finger', vi: 'ngón tay', emoji: '👆', category: 'Body Parts', branch: 'Unit 7' },
+                            { en: 'leg', vi: 'chân', emoji: '🦵', category: 'Body Parts', branch: 'Unit 7' },
+                            { en: 'foot', vi: 'bàn chân', emoji: '🦶', category: 'Body Parts', branch: 'Unit 7' },
+                            { en: 'toe', vi: 'ngón chân', emoji: '👣', category: 'Body Parts', branch: 'Unit 7' },
+                            { en: 'eye', vi: 'mắt', emoji: '👁️', category: 'Face Parts', branch: 'Unit 7' },
+                            { en: 'nose', vi: 'mũi', emoji: '👃', category: 'Face Parts', branch: 'Unit 7' },
+                            { en: 'mouth', vi: 'miệng', emoji: '👄', category: 'Face Parts', branch: 'Unit 7' },
+                            { en: 'ear', vi: 'tai', emoji: '👂', category: 'Face Parts', branch: 'Unit 7' },
+                            { en: 'excuse me', vi: 'xin lỗi', emoji: '🙋', category: 'Face Parts', branch: 'Unit 7' },
+                            { en: 'thank you', vi: 'cảm ơn', emoji: '❤️', category: 'Face Parts', branch: 'Unit 7' },
+                            { en: 'wash my face', vi: 'rửa mặt', emoji: '🚿', category: 'Healthy Habits', branch: 'Unit 7' },
+                            { en: 'wash my hands', vi: 'rửa tay', emoji: '🧼', category: 'Healthy Habits', branch: 'Unit 7' },
+                            { en: 'brush my hair', vi: 'chải tóc', emoji: '💇', category: 'Healthy Habits', branch: 'Unit 7' },
+                            { en: 'brush my teeth', vi: 'đánh răng', emoji: '🪥', category: 'Healthy Habits', branch: 'Unit 7' },
+                            { en: 'old', vi: 'cũ', emoji: '🕰️', category: 'Adjectives', branch: 'Unit 8' },
+                            { en: 'new', vi: 'mới', emoji: '✨', category: 'Adjectives', branch: 'Unit 8' },
+                            { en: 'big', vi: 'to', emoji: '🐘', category: 'Adjectives', branch: 'Unit 8' },
+                            { en: 'small', vi: 'nhỏ', emoji: '🐁', category: 'Adjectives', branch: 'Unit 8' },
+                            { en: 'long', vi: 'dài', emoji: '📏', category: 'Adjectives', branch: 'Unit 8' },
+                            { en: 'short', vi: 'ngắn', emoji: '🤏', category: 'Adjectives', branch: 'Unit 8' },
+                            { en: 'fast', vi: 'nhanh', emoji: '🚀', category: 'Adjectives', branch: 'Unit 8' },
+                            { en: 'slow', vi: 'chậm', emoji: '🐢', category: 'Adjectives', branch: 'Unit 8' },
+                            { en: 'noisy', vi: 'ồn ào', emoji: '🔊', category: 'Adjectives', branch: 'Unit 8' },
+                            { en: 'quiet', vi: 'yên tĩnh', emoji: '🤫', category: 'Adjectives', branch: 'Unit 8' },
+                            { en: 'sorry', vi: 'xin lỗi', emoji: '😔', category: 'Adjectives', branch: 'Unit 8' },
+                            { en: 'bus', vi: 'xe buýt', emoji: '🚌', category: 'Vehicles', branch: 'Unit 8' },
+                            { en: 'truck', vi: 'xe tải', emoji: '🚚', category: 'Vehicles', branch: 'Unit 8' },
+                            { en: 'train', vi: 'tàu hỏa', emoji: '🚆', category: 'Vehicles', branch: 'Unit 8' },
+                            { en: 'boat', vi: 'thuyền', emoji: '⛵', category: 'Vehicles', branch: 'Unit 8' }
+                        ],
+                        sentences: [
+                            { en: 'What’s this? - This is my arm.', vi: 'Đây là gì? - Đây là cánh tay của mình.' },
+                            { en: 'Is this my eye? - Yes, it is.', vi: 'Đây là mắt mình phải không? - Đúng vậy.' },
+                            { en: 'Excuse me. - Sure.', vi: 'Xin lỗi cho mình hỏi. - Chắc chắn rồi.' },
+                            { en: 'I can wash my face.', vi: 'Mình có thể rửa mặt.' },
+                            { en: 'That’s an old bike.', vi: 'Kia là một chiếc xe đạp cũ.' },
+                            { en: 'Those are new bikes.', vi: 'Kia là những chiếc xe đạp mới.' },
+                            { en: 'Is that a fast car? - No, it isn’t.', vi: 'Đó có phải ô tô nhanh không? - Không phải.' },
+                            { en: 'Please be quiet. - OK. I’m sorry.', vi: 'Làm ơn giữ im lặng. - Được rồi, mình xin lỗi.' },
+                            { en: 'What are these? - They’re new buses.', vi: 'Đây là những gì? - Chúng là xe buýt mới.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'phonics4', title: 'PHONICS 4', subtitle: 'LONG VOWELS', icon: '🔤', color: 'brand-pink',
+                lessons: [
+                    {
+                        name: 'LESSON 1 - LONG VOWELS A, E, I, O, U',
+                        isPhonics: true,
+                        phonics: [
+                            { sound: 'a_e', ipa: '/ei/', examples: [{ en: 'vase', vi: 'bình hoa', emoji: '🏺' }, { en: 'rake', vi: 'cái cào', emoji: '🧹' }] },
+                            { sound: 'ee', ipa: '/i:/', examples: [{ en: 'beet', vi: 'củ cải đường', emoji: '🥗' }, { en: 'peek', vi: 'nhìn trộm', emoji: '🫣' }] },
+                            { sound: 'i_e', ipa: '/ai/', examples: [{ en: 'dive', vi: 'lặn', emoji: '🤿' }, { en: 'lime', vi: 'quả chanh', emoji: '🍋' }] },
+                            { sound: 'o_e', ipa: '/ou/', examples: [{ en: 'rose', vi: 'hoa hồng', emoji: '🌹' }, { en: 'bone', vi: 'khúc xương', emoji: '🦴' }] },
+                            { sound: 'u_e', ipa: '/ju:/', examples: [{ en: 'mule', vi: 'con la', emoji: '🐴' }, { en: 'cube', vi: 'khối lập phương', emoji: '🧊' }] }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        const playTTS = (text) => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                let utteranceText = text;
+                
+                // Map phonics combinations to readable sounds for speech engine
+                const phonicsMap = {
+                    'a_e': 'ay',
+                    'ee': 'ee',
+                    'i_e': 'eye',
+                    'o_e': 'oh',
+                    'u_e': 'you',
+                    'b': 'buh',
+                    'p': 'puh',
+                    't': 'tuh',
+                    'd': 'duh',
+                    'm': 'muh',
+                    'n': 'nuh',
+                    'f': 'fuh',
+                    'v': 'vuh',
+                    's': 'suh',
+                    'z': 'zuh'
+                };
+                
+                if (phonicsMap[text.toLowerCase()]) {
+                    utteranceText = phonicsMap[text.toLowerCase()];
+                }
+                
+                const utterance = new SpeechSynthesisUtterance(utteranceText);
+                utterance.lang = 'en-US';
+                
+                // Force-selecting a high-quality standard American voice from device list
+                const voices = window.speechSynthesis.getVoices();
+                const usVoice = voices.find(voice => 
+                    voice.lang.includes('en-US') && 
+                    (voice.name.includes('Google') || 
+                     voice.name.includes('Samantha') || 
+                     voice.name.includes('David') || 
+                     voice.name.includes('Zira') ||
+                     voice.name.includes('Natural'))
+                );
+                
+                if (usVoice) {
+                    utterance.voice = usVoice;
+                } else {
+                    const fallbackUS = voices.find(voice => voice.lang.includes('en-US'));
+                    if (fallbackUS) utterance.voice = fallbackUS;
+                }
+                
+                utterance.rate = 0.8; 
+                window.speechSynthesis.speak(utterance);
+            }
+        };
+
+        const playSound = (type) => {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                if(type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime); 
+                    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); 
+                    osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2); 
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+                    osc.start(); osc.stop(ctx.currentTime + 0.5);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(90, ctx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                    osc.start(); osc.stop(ctx.currentTime + 0.3);
+                }
+            } catch (e) { console.error("Audio dynamic play error: ", e); }
+        };
+
+        const fireConfetti = () => {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let particles = [];
+            for(let i=0; i<100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 2,
+                    dx: Math.random() * 4 - 2,
+                    dy: Math.random() * 4 + 2,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`
+                });
+            }
+            const animate = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+                particles.forEach(p => {
+                    p.x += p.dx; p.y += p.dy;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                    if(p.y < canvas.height) active = true;
+                });
+                if(active) requestAnimationFrame(animate);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            };
+            animate();
+        };
+
+        const shuffle = (array) => {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        };
+
+        const generateQuizQuestions = (lesson) => {
+            const pool = [];
+            let vocab = lesson?.vocab || [];
+            
+            if (lesson?.isPhonics && lesson?.phonics) {
+                vocab = lesson.phonics.flatMap(p => p.examples.map(ex => ({
+                    en: ex.en,
+                    vi: ex.vi,
+                    emoji: ex.emoji,
+                    category: `Sound ${p.sound}`
+                })));
+            }
+            
+            const sentences = lesson?.sentences || [];
+
+            // 1. Multiple Choice English -> Vietnamese
+            vocab.forEach(v => {
+                const distractors = vocab.filter(x => x.en !== v.en).map(x => x.vi);
+                const defaults = ["bút chì", "quyển sách", "xe đạp", "mẹ", "búp bê", "kem", "nước ép"];
+                const uniqueDistractors = Array.from(new Set([...distractors, ...defaults])).filter(d => d !== v.vi);
+                const options = shuffle([v.vi, ...uniqueDistractors.slice(0, 3)]);
+
+                pool.push({
+                    type: 'mc',
+                    prompt: `What does "${v.en}" mean in Vietnamese?`,
+                    word: v.en,
+                    image: v.emoji || '⭐',
+                    options: options,
+                    correct: v.vi
+                });
+            });
+
+            // 2. Matching Word to Emoji
+            vocab.forEach(v => {
+                const distractors = vocab.filter(x => x.en !== v.en).map(x => x.emoji || '⭐');
+                const emojiDefaults = ['✏️', '🎒', '🪑', '🔵', '⚽', '🚗', '🪁', '🦖'];
+                const uniqueEmojis = Array.from(new Set([...distractors, ...emojiDefaults])).filter(e => e !== v.emoji);
+                const options = shuffle([v.emoji || '⭐', ...uniqueEmojis.slice(0, 3)]);
+
+                pool.push({
+                    type: 'match',
+                    prompt: `Find the correct picture for "${v.en}":`,
+                    word: v.en,
+                    options: options,
+                    correct: v.emoji || '⭐'
+                });
+            });
+
+            // 3. Fill in the Blank for sentences
+            sentences.forEach(s => {
+                const words = s.en.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g,"").split(' ');
+                if (words.length > 2) {
+                    const targetWord = words[Math.floor(Math.random() * words.length)];
+                    if (targetWord && targetWord.length > 1) {
+                        const sentenceTemplate = s.en.replace(new RegExp(`\\b${targetWord}\\b`, 'i'), '___');
+                        const defaultDistractors = ["you", "is", "like", "my", "this", "can", "have"];
+                        const options = shuffle([targetWord, ...defaultDistractors.filter(w => w.toLowerCase() !== targetWord.toLowerCase()).slice(0, 3)]);
+
+                        pool.push({
+                            type: 'fill',
+                            prompt: `Complete the sentence / Điền vào chỗ trống:`,
+                            sentence: sentenceTemplate,
+                            options: options,
+                            correct: targetWord
+                        });
+                    }
+                }
+            });
+
+            // 4. Arrange the sentence
+            sentences.forEach(s => {
+                const words = s.en.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g,"").split(' ');
+                if (words.length >= 2) {
+                    pool.push({
+                        type: 'arrange',
+                        prompt: `Arrange the words to match the meaning: "${s.vi}"`,
+                        vietnamese: s.vi,
+                        words: shuffle([...words]),
+                        correct: words.join(' ')
+                    });
+                }
+            });
+
+            // 5. Reading comprehension simulator
+            if (sentences.length >= 1) {
+                const target = sentences[0];
+                pool.push({
+                    type: 'mc',
+                    prompt: `Which of the following matches the meaning of: "${target.vi}"?`,
+                    image: '📖',
+                    options: shuffle([target.en, ...sentences.filter(s => s.en !== target.en).map(s => s.en).slice(0, 2), "Good morning."]),
+                    correct: target.en
+                });
+            }
+
+            while (pool.length < 15) {
+                pool.push({
+                    type: 'mc',
+                    prompt: `Choose the correct greeting / Chọn câu chào phù hợp:`,
+                    image: '👋',
+                    options: ['Hello!', 'Good night', 'Goodbye', 'Thank you'],
+                    correct: 'Hello!'
+                });
+            }
+
+            return shuffle(pool).slice(0, 20);
+        };
+
+        const DynamicMindMap = ({ lesson }) => {
+            const [activeCategory, setActiveCategory] = useState(null);
+            const [selectedWord, setSelectedWord] = useState(null);
+
+            const vocabList = lesson?.vocab || [];
+            
+            // Group vocabulary by category automatically
+            const categories = Array.from(new Set(vocabList.map(v => v.category || 'Vocabulary')));
+
+            const getCategoryIcon = (cat) => {
+                if (cat.includes('School')) return '✏️';
+                if (cat.includes('Feelings')) return '😊';
+                if (cat.includes('Shapes')) return '🔵';
+                if (cat.includes('Art')) return '🎨';
+                if (cat.includes('Colors')) return '🌈';
+                if (cat.includes('Numbers')) return '🔢';
+                if (cat.includes('Toys')) return '🧸';
+                if (cat.includes('Family')) return '👪';
+                if (cat.includes('Food')) return '🍿';
+                if (cat.includes('Nature')) return '🌻';
+                if (cat.includes('Actions')) return '🏃';
+                if (cat.includes('Animals')) return '🦁';
+                if (cat.includes('Body')) return '💪';
+                if (cat.includes('Habits')) return '🧼';
+                if (cat.includes('Adjectives')) return '✨';
+                if (cat.includes('Vehicles')) return '🚌';
+                return '⭐';
+            };
+
+            const getCategoryBg = (cat, idx) => {
+                const colors = [
+                    'bg-blue-100 hover:bg-blue-200 border-blue-400 text-blue-900',
+                    'bg-yellow-100 hover:bg-yellow-200 border-yellow-400 text-yellow-900',
+                    'bg-purple-100 hover:bg-purple-200 border-purple-400 text-purple-900',
+                    'bg-pink-100 hover:bg-pink-200 border-pink-400 text-pink-900',
+                    'bg-orange-100 hover:bg-orange-200 border-orange-400 text-orange-900',
+                    'bg-green-100 hover:bg-green-200 border-green-400 text-green-900'
+                ];
+                return colors[idx % colors.length];
+            };
+
+            const getCategoryWords = (cat) => {
+                return vocabList.filter(v => (v.category || 'Vocabulary') === cat);
+            };
+
+            const handleWordClick = (word) => {
+                setSelectedWord(word);
+                playTTS(word.en);
+            };
+
+            // Split categories in half to balance left/right branches visually
+            const midIndex = Math.ceil(categories.length / 2);
+            const leftCategories = categories.slice(0, midIndex);
+            const rightCategories = categories.slice(midIndex);
+
+            return (
+                <div className="w-full bg-white rounded-3xl p-6 kid-shadow border-4 border-green-200 relative overflow-hidden pop-in">
+                    <div className="bg-brand-light p-4 rounded-2xl mb-8 text-center border-2 border-dashed border-brand-green max-w-2xl mx-auto">
+                        <p className="text-lg md:text-xl font-display font-bold text-brand-blue flex items-center justify-center gap-2">
+                            <span>🗺️</span> 
+                            <span>Hãy nhấn vào các chủ đề mây để mở rộng sơ đồ nhé!</span>
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start relative pb-10">
+                        {/* Left Branch */}
+                        <div className="space-y-4">
+                            {leftCategories.map((cat, idx) => (
+                                <div key={cat} className="space-y-3">
+                                    <button 
+                                        onClick={() => {
+                                            setActiveCategory(activeCategory === cat ? null : cat);
+                                            playSound('correct');
+                                        }}
+                                        className={`w-full p-4 rounded-2xl border-2 font-display font-bold text-lg text-left flex items-center justify-between transition-all duration-300 kid-shadow ${getCategoryBg(cat, idx)}`}
+                                    >
+                                        <span className="flex items-center gap-3">
+                                            <span className="text-2xl">{getCategoryIcon(cat)}</span>
+                                            <span>{cat}</span>
+                                        </span>
+                                        <span className="bg-white/90 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                                            {getCategoryWords(cat).length} từ
+                                        </span>
+                                    </button>
+
+                                    {activeCategory === cat && (
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-white/90 rounded-2xl border-2 border-dashed border-gray-200 pop-in">
+                                            {getCategoryWords(cat).map(word => (
+                                                <button 
+                                                    key={word.en}
+                                                    onClick={() => handleWordClick(word)}
+                                                    className="p-3 bg-white hover:bg-brand-light border border-gray-200 rounded-2xl flex flex-col items-center justify-center transition-all hover:scale-105 active:scale-95 text-center shadow-sm"
+                                                >
+                                                    <Illustration word={word.en} emoji={word.emoji} className="text-4xl mb-1" />
+                                                    <span className="font-bold text-base text-gray-800 line-clamp-1">{word.en}</span>
+                                                    <span className="text-xs text-gray-500 line-clamp-1 font-semibold">{word.vi}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Right Branch */}
+                        <div className="space-y-4">
+                            {rightCategories.map((cat, idx) => (
+                                <div key={cat} className="space-y-3">
+                                    <button 
+                                        onClick={() => {
+                                            setActiveCategory(activeCategory === cat ? null : cat);
+                                            playSound('correct');
+                                        }}
+                                        className={`w-full p-4 rounded-2xl border-2 font-display font-bold text-lg text-left flex items-center justify-between transition-all duration-300 kid-shadow ${getCategoryBg(cat, idx + midIndex)}`}
+                                    >
+                                        <span className="flex items-center gap-3">
+                                            <span className="text-2xl">{getCategoryIcon(cat)}</span>
+                                            <span>{cat}</span>
+                                        </span>
+                                        <span className="bg-white/90 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                                            {getCategoryWords(cat).length} từ
+                                        </span>
+                                    </button>
+
+                                    {activeCategory === cat && (
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-white/90 rounded-2xl border-2 border-dashed border-gray-200 pop-in">
+                                            {getCategoryWords(cat).map(word => (
+                                                <button 
+                                                    key={word.en}
+                                                    onClick={() => handleWordClick(word)}
+                                                    className="p-3 bg-white hover:bg-brand-light border border-gray-200 rounded-2xl flex flex-col items-center justify-center transition-all hover:scale-105 active:scale-95 text-center shadow-sm"
+                                                >
+                                                    <Illustration word={word.en} emoji={word.emoji} className="text-4xl mb-1" />
+                                                    <span className="font-bold text-base text-gray-800 line-clamp-1">{word.en}</span>
+                                                    <span className="text-xs text-gray-500 line-clamp-1 font-semibold">{word.vi}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Middle Hub */}
+                        <div className="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-brand-green text-white w-28 h-28 rounded-full flex-col items-center justify-center border-4 border-white shadow-lg font-display font-bold text-center z-10 animate-bounce-slow">
+                            <span className="text-3xl">📝</span>
+                            <span className="text-sm leading-tight tracking-wide">REVIEW<br/>MAP</span>
+                        </div>
+                    </div>
+
+                    {selectedWord && (
+                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[100] pop-in">
+                            <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center relative kid-shadow border-4 border-brand-green">
+                                <button 
+                                    onClick={() => setSelectedWord(null)}
+                                    className="absolute top-4 right-4 w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 font-bold transition"
+                                >
+                                    <i className="ph-bold ph-x text-lg"></i>
+                                </button>
+                                
+                                <div className="text-8xl mb-6 flex justify-center items-center h-24">
+                                    <Illustration word={selectedWord.en} emoji={selectedWord.emoji} className="text-8xl" />
+                                </div>
+                                <div className="text-4xl font-display font-bold text-brand-blue mb-2">{selectedWord.en}</div>
+                                <div className="text-xl text-gray-500 font-bold mb-6">({selectedWord.vi})</div>
+
+                                <button 
+                                    onClick={() => playTTS(selectedWord.en)}
+                                    className="w-full bg-brand-yellow hover:bg-yellow-500 text-white font-bold py-4 px-6 rounded-2xl kid-shadow btn-press text-lg flex items-center justify-center gap-2"
+                                >
+                                    <i className="ph-fill ph-speaker-high text-2xl animate-pulse"></i>
+                                    <span>Nghe phát âm</span>
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const TopBar = ({ title, onBack, colorClass = "bg-white text-gray-800" }) => (
+            <div className={`sticky top-0 z-50 flex items-center justify-between p-4 shadow-sm ${colorClass} kid-shadow mb-6 rounded-b-2xl`}>
+                {onBack && (
+                    <button onClick={onBack} className="p-2 bg-gray-100/30 rounded-full hover:bg-gray-100/50 btn-press">
+                        <i className="ph-bold ph-caret-left text-2xl text-white"></i>
+                    </button>
+                )}
+                <h1 className="text-2xl md:text-3xl font-display font-bold text-center flex-1">{title}</h1>
+                {onBack && <div className="w-10"></div>}
+            </div>
+        );
+
+        const HomePage = ({ onSelectUnit }) => {
+            return (
+                <div className="min-h-screen pb-10">
+                    <div className="bg-brand-blue text-white p-8 rounded-b-3xl shadow-lg mb-8 text-center relative overflow-hidden">
+                        <div className="absolute top-[-20px] left-[-20px] text-8xl opacity-10 animate-spin-slow">⭐</div>
+                        <div className="absolute bottom-[-20px] right-[-20px] text-8xl opacity-10 animate-bounce-slow">🎈</div>
+                        <h1 className="text-4xl md:text-5xl font-display font-bold mb-2 drop-shadow-md">Everybody Up!</h1>
+                        <p className="text-xl font-bold bg-white text-brand-blue inline-block px-4 py-1 rounded-full">Level 1 - English for Grade 2</p>
+                    </div>
+
+                    <div className="container mx-auto px-4 max-w-6xl">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                            {CURRICULUM.map((unit, idx) => (
+                                <div key={unit.id} 
+                                     onClick={() => onSelectUnit(unit)}
+                                     className={`bg-white rounded-3xl p-6 cursor-pointer kid-shadow transform transition hover:scale-105 border-4 border-white hover:border-brand-yellow hover:shadow-card slide-up`}
+                                     style={{ animationDelay: `${idx * 0.05}s` }}>
+                                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-4xl mb-4 bg-gray-100`}>
+                                        {unit.icon}
+                                    </div>
+                                    <h2 className="text-2xl font-display font-bold text-gray-800">{unit.title}</h2>
+                                    <p className="text-gray-500 font-bold mb-4">{unit.subtitle}</p>
+                                    <div className="flex justify-between items-center mt-4">
+                                        <span className="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-sm font-bold">
+                                            {unit.lessons.length} Bài học
+                                        </span>
+                                        <button className={`bg-brand-blue text-white w-10 h-10 rounded-full flex items-center justify-center kid-shadow`}>
+                                            <i className="ph-bold ph-play text-xl"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const UnitPage = ({ unit, onBack, onSelectLesson }) => {
+            return (
+                <div className="min-h-screen pb-10 pop-in">
+                    <TopBar title={`${unit.title} - ${unit.subtitle}`} onBack={onBack} colorClass={`bg-brand-blue text-white`} />
+                    
+                    <div className="container mx-auto px-4 max-w-4xl space-y-4">
+                        {unit.lessons.map((lesson, idx) => (
+                            <div key={idx} className="bg-white rounded-3xl p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between kid-shadow border-2 border-transparent hover:border-gray-200">
+                                <div className="flex items-center space-x-4 mb-4 sm:mb-0 w-full sm:w-auto">
+                                    <div className={`w-14 h-14 rounded-full bg-brand-pink text-white flex items-center justify-center text-2xl font-bold kid-shadow shrink-0`}>
+                                        {idx + 1}
+                                    </div>
+                                    <div>
+                                        <h3 className="text-xl font-display font-bold text-gray-800">{lesson.name}</h3>
+                                        <p className="text-gray-500 font-semibold">
+                                            {lesson.isPhonics ? 'Phát âm / Phonics' : (lesson.vocab?.length || 0) + ' từ vựng'} {lesson.sentences?.length ? `• ${lesson.sentences.length} mẫu câu` : ''}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex space-x-3 w-full sm:w-auto">
+                                    <button onClick={() => onSelectLesson(lesson, 'learn')} 
+                                            className="flex-1 sm:flex-none bg-brand-yellow hover:bg-yellow-400 text-white font-bold py-3 px-6 rounded-2xl kid-shadow btn-press flex items-center justify-center space-x-2">
+                                        <i className="ph-bold ph-book-open text-xl"></i>
+                                        <span>Học</span>
+                                    </button>
+                                    <button onClick={() => onSelectLesson(lesson, 'quiz')} 
+                                            className="flex-1 sm:flex-none bg-brand-pink hover:bg-pink-400 text-white font-bold py-3 px-6 rounded-2xl kid-shadow btn-press flex items-center justify-center space-x-2">
+                                        <i className="ph-bold ph-game-controller text-xl"></i>
+                                        <span>Game</span>
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const LearnPage = ({ lesson, onBack, onGoToQuiz }) => {
+            const [viewMode, setViewMode] = useState(lesson?.isCheckUp ? 'mindmap' : 'list');
+            const [isRecording, setIsRecording] = useState(false);
+            const [speakingTarget, setSpeakingTarget] = useState(null);
+            const [feedback, setFeedback] = useState(null); 
+
+            useEffect(() => {
+                setViewMode(lesson?.isCheckUp ? 'mindmap' : 'list');
+            }, [lesson]);
+
+            const handleStartSpeaking = (targetText) => {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechRecognition) {
+                    setIsRecording(true);
+                    setSpeakingTarget(targetText);
+                    setFeedback({ status: 'listening', text: "Đang nghe... 🎙️" });
+                    
+                    setTimeout(() => {
+                        setIsRecording(false);
+                        playSound('correct');
+                        setFeedback({ status: 'success', text: "Bé phát âm tuyệt vời! ⭐" });
+                        setTimeout(() => {
+                            setFeedback(null);
+                            setSpeakingTarget(null);
+                        }, 2500);
+                    }, 2000);
+                    return;
+                }
+
+                const recognition = new SpeechRecognition();
+                recognition.lang = 'en-US';
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+
+                recognition.onstart = () => {
+                    setIsRecording(true);
+                    setSpeakingTarget(targetText);
+                    setFeedback({ status: 'listening', text: "Hãy đọc thật to nhé bé ơi... 🎙️" });
+                };
+
+                recognition.onerror = () => {
+                    setIsRecording(false);
+                    setFeedback({ status: 'error', text: "Chưa nhận được giọng đọc, thử lại nha!" });
+                    playSound('wrong');
+                    setTimeout(() => {
+                        setFeedback(null);
+                        setSpeakingTarget(null);
+                    }, 2500);
+                };
+
+                recognition.onend = () => {
+                    setIsRecording(false);
+                };
+
+                recognition.onresult = (event) => {
+                    const speechResult = event.results[0][0].transcript.toLowerCase().trim().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g,"");
+                    const targetClean = targetText.toLowerCase().trim().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g,"");
+                    
+                    if (speechResult === targetClean || targetClean.includes(speechResult) || speechResult.includes(targetClean)) {
+                        setFeedback({ status: 'success', text: `Bé nói cực chuẩn: "${event.results[0][0].transcript}"! 🥳` });
+                        playSound('correct');
+                    } else {
+                        setFeedback({ status: 'retry', text: `Bé nói là "${event.results[0][0].transcript}". Hãy thử đọc lại thật giống nhé!` });
+                        playSound('wrong');
+                    }
+                    setTimeout(() => {
+                        setFeedback(null);
+                        setSpeakingTarget(null);
+                    }, 4000);
+                };
+
+                recognition.start();
+            };
+
+            return (
+                <div className="min-h-screen pb-24 bg-gray-50 pop-in">
+                    <TopBar title={lesson?.name} onBack={onBack} colorClass="bg-brand-pink text-white" />
+                    
+                    <div className="container mx-auto px-4 max-w-5xl">
+                        {speakingTarget && feedback && (
+                            <div className="fixed inset-x-0 bottom-24 mx-auto max-w-md bg-white rounded-3xl p-6 shadow-2xl border-4 border-brand-yellow z-50 pop-in flex flex-col items-center text-center">
+                                <div className="text-4xl mb-2 animate-bounce-slow">🎙️</div>
+                                <h4 className="font-display font-bold text-lg text-gray-500 mb-1">Thử thách nói từ:</h4>
+                                <p className="text-2xl font-extrabold text-brand-blue mb-4 uppercase">"{speakingTarget}"</p>
+                                <div className={`p-3 rounded-2xl w-full text-base font-bold ${
+                                    feedback.status === 'listening' ? 'bg-blue-100 text-blue-600 animate-pulse' :
+                                    feedback.status === 'success' ? 'bg-green-100 text-green-600' :
+                                    feedback.status === 'retry' ? 'bg-yellow-100 text-yellow-600' : 'bg-red-100 text-red-600'
+                                }`}>
+                                    {feedback.text}
+                                </div>
+                            </div>
+                        )}
+
+                        {lesson?.isCheckUp && (
+                            <div className="flex flex-col sm:flex-row justify-center mb-8 gap-4">
+                                <button 
+                                    onClick={() => setViewMode('mindmap')} 
+                                    className={`px-6 py-3 rounded-2xl font-display font-bold text-lg kid-shadow btn-press flex items-center justify-center space-x-2 transition ${viewMode === 'mindmap' ? 'bg-brand-green text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}
+                                >
+                                    <i className="ph-bold ph-tree-structure"></i>
+                                    <span>Sơ đồ tư duy (Mind Map)</span>
+                                </button>
+                                <button 
+                                    onClick={() => setViewMode('list')} 
+                                    className={`px-6 py-3 rounded-2xl font-display font-bold text-lg kid-shadow btn-press flex items-center justify-center space-x-2 transition ${viewMode === 'list' ? 'bg-brand-green text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}
+                                >
+                                    <i className="ph-bold ph-list-bullets"></i>
+                                    <span>Danh sách chi tiết</span>
+                                </button>
+                            </div>
+                        )}
+
+                        {viewMode === 'mindmap' && lesson?.isCheckUp ? (
+                            <DynamicMindMap lesson={lesson} />
+                        ) : (
+                            <React.Fragment>
+                                {/* Special UI for Phonics (isPhonics) */}
+                                {lesson?.isPhonics && lesson?.phonics && (
+                                    <div className="space-y-8 slide-up">
+                                        <div className="bg-brand-light p-4 rounded-2xl mb-8 text-center border-2 border-dashed border-brand-blue max-w-2xl mx-auto">
+                                            <p className="text-lg md:text-xl font-display font-bold text-brand-blue flex items-center justify-center gap-2">
+                                                <span>🗣️</span> 
+                                                <span>Bé hãy bấm vào từng âm để nghe cách đọc, sau đó học các từ tương ứng nhé!</span>
+                                            </p>
+                                        </div>
+                                        
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        {lesson.phonics.map((p, index) => (
+                                            <div key={index} className="bg-white rounded-3xl p-6 kid-shadow border-4 border-blue-100 flex flex-col justify-between">
+                                                <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-dashed border-gray-100">
+                                                    <div className="flex items-center gap-3">
+                                                        <span className="bg-brand-blue text-white px-3 py-1.5 rounded-2xl flex items-center justify-center text-xl font-display font-extrabold shadow-md uppercase">
+                                                            {p.sound}
+                                                        </span>
+                                                        <span className="text-xl font-bold text-gray-700 font-display">
+                                                            {p.ipa ? (
+                                                                <span>Phát âm: <span className="text-brand-pink font-mono font-extrabold">{p.ipa}</span></span>
+                                                            ) : (
+                                                                <span>Âm "{p.sound}"</span>
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex gap-2">
+                                                    <button 
+                                                        onClick={() => handleStartSpeaking(p.sound)}
+                                                        className="bg-red-100 hover:bg-red-200 text-brand-pink px-3 py-2 rounded-xl font-bold flex items-center gap-2 transition btn-press shadow-sm"
+                                                    >
+                                                        <i className="ph-fill ph-microphone text-lg"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="grid grid-cols-2 gap-4">
+                                                {p.examples.map((ex, iIdx) => (
+                                                    <div key={iIdx} className="bg-gray-50 rounded-2xl p-4 flex flex-col items-center justify-center relative border border-gray-200 hover:border-blue-300 transition-all">
+                                                        <div className="absolute top-2 right-2 flex gap-1">
+                                                            <button 
+                                                                onClick={() => playTTS(ex.en)}
+                                                                className="w-8 h-8 bg-white text-brand-blue rounded-full flex items-center justify-center hover:bg-blue-50 border border-gray-100 transition shadow-sm"
+                                                            >
+                                                                <i className="ph-fill ph-speaker-high text-xs"></i>
+                                                            </button>
+                                                            <button 
+                                                                onClick={() => handleStartSpeaking(ex.en)}
+                                                                className="w-8 h-8 bg-white text-brand-pink rounded-full flex items-center justify-center hover:bg-pink-50 border border-gray-100 transition shadow-sm"
+                                                            >
+                                                                <i className="ph-fill ph-microphone text-xs"></i>
+                                                            </button>
+                                                        </div>
+                                                        <Illustration word={ex.en} emoji={ex.emoji} className="text-5xl mb-2" />
+                                                        <span className="text-xl font-display font-bold text-gray-800">{ex.en}</span>
+                                                        <span className="text-xs text-gray-500 font-semibold mt-1">({ex.vi})</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Alphabet specialized UI */}
+                                {lesson?.alphabet && (
+                                    <div className="bg-white rounded-3xl p-6 kid-shadow mb-8 border-2 border-brand-yellow/30">
+                                        <h2 className="text-2xl font-display font-bold text-brand-yellow mb-4 flex items-center">
+                                            <i className="ph-bold ph-text-aa mr-2"></i> Bảng chữ cái phát âm
+                                        </h2>
+                                        <div className="mb-6">
+                                            <h3 className="text-lg font-bold text-gray-600 mb-3">Chữ hoa:</h3>
+                                            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-9 gap-3">
+                                                {lesson.alphabet.uppercase.map((letter, idx) => (
+                                                    <button 
+                                                        key={`up-${idx}`} 
+                                                        onClick={() => playTTS(letter)}
+                                                        className="p-3 bg-brand-light hover:bg-blue-100 text-brand-blue font-display font-extrabold text-2xl rounded-2xl border-2 border-blue-200 transition transform hover:scale-110 active:scale-95 kid-shadow"
+                                                    >
+                                                        {letter}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h3 className="text-lg font-bold text-gray-600 mb-3">Chữ thường:</h3>
+                                            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-9 gap-3">
+                                                {lesson.alphabet.lowercase.map((letter, idx) => (
+                                                    <button 
+                                                        key={`low-${idx}`} 
+                                                        onClick={() => playTTS(letter)}
+                                                        className="p-3 bg-pink-50 hover:bg-pink-100 text-brand-pink font-display font-extrabold text-2xl rounded-2xl border-2 border-pink-200 transition transform hover:scale-110 active:scale-95 kid-shadow"
+                                                    >
+                                                        {letter}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* General Vocab List */}
+                                {!lesson?.isPhonics && lesson?.vocab && lesson.vocab.length > 0 && (
+                            <div className="mb-10">
+                                <h2 className="text-2xl font-display font-bold text-brand-blue mb-6 flex items-center">
+                                    <i className="ph-fill ph-cards mr-2"></i> Từ Vựng (Vocabulary)
+                                </h2>
+                                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                    {lesson.vocab.map((v, i) => (
+                                        <div key={i} className="bg-white rounded-3xl p-6 flex flex-col items-center justify-center kid-shadow text-center relative group border-2 border-gray-100 hover:border-brand-pink transition-all">
+                                            <div className="absolute top-3 right-3 flex gap-1">
+                                                <button onClick={() => playTTS(v.en)} className="w-9 h-9 bg-blue-100 text-brand-blue rounded-full flex items-center justify-center hover:bg-blue-200 btn-press shadow-sm">
+                                                    <i className="ph-fill ph-speaker-high text-lg"></i>
+                                                </button>
+                                                <button onClick={() => handleStartSpeaking(v.en)} className="w-9 h-9 bg-pink-100 text-brand-pink rounded-full flex items-center justify-center hover:bg-pink-200 btn-press shadow-sm">
+                                                    <i className="ph-fill ph-microphone text-lg"></i>
+                                                </button>
+                                            </div>
+                                            <div className="text-6xl mb-4 transform group-hover:scale-110 transition flex justify-center items-center h-16">
+                                                <Illustration word={v.en} emoji={v.emoji || '⭐'} className="text-6xl" />
+                                            </div>
+                                            <div className="text-2xl font-display font-bold text-gray-800 mb-1">{v.en}</div>
+                                            <div className="text-gray-500 font-semibold">{v.vi}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Sentences Section */}
+                                {lesson?.sentences && lesson.sentences.length > 0 && (
+                                    <div>
+                                        <h2 className="text-2xl font-display font-bold text-brand-pink mb-6 flex items-center">
+                                            <i className="ph-fill ph-chat-circle-text mr-2"></i> Mẫu Câu (Sentences)
+                                        </h2>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            {lesson.sentences.map((s, i) => (
+                                                <div key={i} className="bg-white rounded-3xl p-6 flex items-center justify-between kid-shadow border-2 border-gray-100">
+                                                    <div className="flex items-center">
+                                                        <button onClick={() => playTTS(s.en)} className="shrink-0 w-12 h-12 bg-pink-100 text-brand-pink rounded-full flex items-center justify-center hover:bg-pink-200 btn-press mr-4 shadow-sm">
+                                                            <i className="ph-fill ph-speaker-high text-2xl"></i>
+                                                        </button>
+                                                        <div>
+                                                            <div className="text-xl font-display font-bold text-gray-800 mb-1">{s.en}</div>
+                                                            <div className="text-gray-500 font-semibold">{s.vi}</div>
+                                                        </div>
+                                                    </div>
+                                                    <button onClick={() => handleStartSpeaking(s.en)} className="w-10 h-10 bg-red-100 text-brand-pink rounded-full flex items-center justify-center hover:bg-red-200 btn-press shadow-sm ml-4">
+                                                        <i className="ph-fill ph-microphone text-xl"></i>
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </React.Fragment>
+                        )}
+                    </div>
+
+                    {/* Bottom Floating Bar */}
+                    <div className="fixed bottom-0 left-0 w-full p-4 bg-white/80 backdrop-blur-md border-t border-gray-200 flex justify-center z-40">
+                        <button onClick={onGoToQuiz} className="bg-brand-green hover:bg-green-500 text-white text-xl font-bold py-4 px-10 rounded-full kid-shadow btn-press flex items-center space-x-2 animate-bounce-slow">
+                            <span>Làm Bài Tập Game!</span>
+                            <i className="ph-bold ph-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        const QuizPage = ({ lesson, onBack, onFinish }) => {
+            const [questions, setQuestions] = useState([]);
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+            const [isCorrect, setIsCorrect] = useState(null);
+            
+            // For sentence reconstruction
+            const [arrangeAnswer, setArrangeAnswer] = useState([]);
+            const [arrangeWords, setArrangeWords] = useState([]);
+
+            useEffect(() => {
+                setQuestions(generateQuizQuestions(lesson));
+            }, [lesson]);
+
+            const currentQ = questions[currentIndex];
+
+            useEffect(() => {
+                if (currentQ?.type === 'arrange') {
+                    setArrangeWords([...currentQ.words]);
+                    setArrangeAnswer([]);
+                }
+                setSelectedAnswer(null);
+                setIsCorrect(null);
+            }, [currentIndex, currentQ]);
+
+            if (questions.length === 0) return <div className="p-10 text-center text-xl font-bold">Đang tải bài tập game...</div>;
+
+            const handleAnswer = (answer) => {
+                if (selectedAnswer !== null) return;
+                setSelectedAnswer(answer);
+                
+                const correct = answer === currentQ.correct;
+                setIsCorrect(correct);
+                
+                if (correct) {
+                    playSound('correct');
+                    setScore(s => s + 1);
+                } else {
+                    playSound('wrong');
+                }
+
+                setTimeout(() => {
+                    if (currentIndex < questions.length - 1) {
+                        setCurrentIndex(currentIndex + 1);
+                    } else {
+                        onFinish(score + (correct ? 1 : 0), questions.length);
+                    }
+                }, 1500);
+            };
+
+            const handleArrangeWordClick = (word, idx) => {
+                if (selectedAnswer !== null) return;
+                setArrangeAnswer([...arrangeAnswer, word]);
+                let newWords = [...arrangeWords];
+                newWords.splice(idx, 1);
+                setArrangeWords(newWords);
+            };
+
+            const handleCheckArrange = () => {
+                if (selectedAnswer !== null || arrangeAnswer.length === 0) return;
+                const answerStr = arrangeAnswer.join(' ');
+                handleAnswer(answerStr);
+            };
+
+            const progress = ((currentIndex) / questions.length) * 100;
+
+            return (
+                <div className="min-h-screen bg-gray-50 flex flex-col pop-in">
+                    {/* Progress Bar Header */}
+                    <div className="bg-white p-4 kid-shadow sticky top-0 z-10 flex items-center justify-between">
+                        <button onClick={onBack} className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 btn-press">
+                            <i className="ph-bold ph-x text-xl"></i>
+                        </button>
+                        <div className="flex-1 mx-4 h-4 bg-gray-200 rounded-full overflow-hidden">
+                            <div className="h-full bg-brand-green transition-all duration-300" style={{ width: `${progress}%` }}></div>
+                        </div>
+                        <div className="font-bold text-gray-500">{currentIndex + 1} / {questions.length}</div>
+                    </div>
+
+                    {/* Question body */}
+                    <div className="flex-1 flex flex-col items-center justify-center p-4 container mx-auto max-w-2xl">
+                        <h2 className="text-2xl md:text-3xl font-display font-bold text-brand-blue mb-8 text-center bg-blue-50 px-6 py-4 rounded-2xl border-2 border-blue-200 w-full">
+                            {currentQ.prompt}
+                        </h2>
+
+                        {/* MCQ Type */}
+                        {currentQ.type === 'mc' && (
+                            <div className="w-full flex flex-col items-center">
+                                <div className="text-8xl mb-8 slide-up flex justify-center items-center h-24">
+                                    <Illustration word={currentQ.word || ''} emoji={currentQ.image} className="text-8xl" />
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                                    {currentQ.options.map((opt, i) => (
+                                        <button key={i} 
+                                            onClick={() => handleAnswer(opt)}
+                                            className={`p-4 text-xl font-bold rounded-2xl kid-shadow btn-press transition-colors
+                                                ${selectedAnswer === opt 
+                                                    ? (isCorrect ? 'bg-green-500 text-white' : 'bg-red-500 text-white') 
+                                                    : 'bg-white hover:bg-blue-50 text-gray-800 border-2 border-gray-100'
+                                                }
+                                                ${selectedAnswer !== null && opt === currentQ.correct && selectedAnswer !== opt ? 'bg-green-200 border-2 border-green-500' : ''}
+                                            `}>
+                                            {opt}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Matching Type */}
+                        {currentQ.type === 'match' && (
+                            <div className="w-full flex flex-col items-center">
+                                <div className="text-4xl font-display font-bold text-gray-800 mb-8 flex items-center space-x-4 slide-up">
+                                    <button onClick={() => playTTS(currentQ.word)} className="w-12 h-12 bg-blue-100 text-brand-blue rounded-full flex items-center justify-center hover:bg-blue-200 btn-press">
+                                        <i className="ph-fill ph-speaker-high text-2xl"></i>
+                                    </button>
+                                    <span>{currentQ.word}</span>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4 w-full">
+                                    {currentQ.options.map((opt, i) => (
+                                        <button key={i} 
+                                            onClick={() => handleAnswer(opt)}
+                                            className={`p-6 text-6xl rounded-2xl kid-shadow btn-press flex items-center justify-center transition-colors
+                                                ${selectedAnswer === opt 
+                                                    ? (isCorrect ? 'bg-green-500' : 'bg-red-500') 
+                                                    : 'bg-white hover:bg-gray-50 border-2 border-gray-100'
+                                                }
+                                                ${selectedAnswer !== null && opt === currentQ.correct && selectedAnswer !== opt ? 'bg-green-200 border-2 border-green-500' : ''}
+                                            `}>
+                                            <Illustration emoji={opt} className="text-6xl" />
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Fill Blank Type */}
+                        {currentQ.type === 'fill' && (
+                            <div className="w-full flex flex-col items-center">
+                                <div className="text-3xl font-bold text-gray-800 mb-10 text-center leading-relaxed slide-up">
+                                    {currentQ.sentence.split('___').map((part, i, arr) => (
+                                        <React.Fragment key={i}>
+                                            {part}
+                                            {i < arr.length - 1 && (
+                                                <span className={`inline-block min-w-[120px] border-b-4 mx-2 px-2 pb-1 text-center
+                                                    ${selectedAnswer ? (isCorrect ? 'border-green-500 text-green-600' : 'border-red-500 text-red-600') : 'border-gray-400 text-brand-blue'}
+                                                `}>
+                                                    {selectedAnswer ? selectedAnswer : '?'}
+                                                </span>
+                                            )}
+                                        </React.Fragment>
+                                    ))}
+                                </div>
+                                <div className="grid grid-cols-2 gap-4 w-full">
+                                    {currentQ.options.map((opt, i) => (
+                                        <button key={i} 
+                                            onClick={() => handleAnswer(opt)}
+                                            className={`p-4 text-xl font-bold rounded-2xl kid-shadow btn-press transition-colors
+                                                ${selectedAnswer === opt ? 'bg-gray-200 border-2 border-gray-300' : 'bg-white hover:bg-blue-50 border-2 border-gray-100'}
+                                                ${selectedAnswer !== null && opt === currentQ.correct ? 'bg-green-500 text-white' : ''}
+                                            `}>
+                                            {opt}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Arrange Words Type */}
+                        {currentQ.type === 'arrange' && (
+                            <div className="w-full flex flex-col items-center">
+                                <div className="text-xl text-gray-500 mb-6 font-semibold bg-gray-100 px-4 py-2 rounded-xl">{currentQ.vietnamese}</div>
+                                
+                                <div className="flex flex-wrap gap-2 mb-8 min-h-[60px] p-4 bg-white rounded-2xl border-2 border-dashed border-gray-300 w-full justify-center">
+                                    {arrangeAnswer.map((word, i) => (
+                                        <span key={i} className="bg-brand-blue text-white px-4 py-2 rounded-xl font-bold text-lg kid-shadow pop-in">
+                                            {word}
+                                        </span>
+                                    ))}
+                                </div>
+
+                                <div className="flex flex-wrap justify-center gap-3 mb-8">
+                                    {arrangeWords.map((word, i) => (
+                                        <button key={i} 
+                                            onClick={() => handleArrangeWordClick(word, i)}
+                                            disabled={selectedAnswer !== null}
+                                            className="bg-white text-gray-800 px-4 py-2 rounded-xl font-bold text-lg kid-shadow btn-press hover:bg-gray-50 disabled:opacity-50 border border-gray-200">
+                                            {word}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                {arrangeWords.length === 0 && selectedAnswer === null && (
+                                    <button onClick={handleCheckArrange} className="bg-brand-green text-white font-bold py-3 px-8 rounded-full text-xl kid-shadow btn-press pop-in">
+                                        Check / Kiểm Tra
+                                    </button>
+                                )}
+
+                                {selectedAnswer !== null && (
+                                    <div className={`text-2xl font-bold p-4 rounded-xl w-full text-center ${isCorrect ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
+                                        {isCorrect ? 'Chính xác! 🎉' : `Chưa đúng rồi. Đáp án: ${currentQ.correct}`}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const ResultPage = ({ score, total, onRetry, onHome }) => {
+            useEffect(() => {
+                if (score / total >= 0.5) {
+                    fireConfetti();
+                    playSound('correct');
+                } else {
+                    playSound('wrong');
+                }
+            }, []);
+
+            const percentage = Math.round((score / total) * 100);
+            let message = "Cố gắng lên bé ơi!";
+            let stars = 1;
+            let color = "text-brand-orange";
+            let image = "💪";
+
+            if (percentage >= 90) { message = "Xuất sắc! Bé quá giỏi!"; stars = 3; color = "text-brand-yellow"; image = "🏆"; }
+            else if (percentage >= 60) { message = "Khá lắm! Cố gắng thêm nhé!"; stars = 2; color = "text-brand-green"; image = "🌟"; }
+
+            return (
+                <div className="min-h-screen bg-brand-light flex items-center justify-center p-4 pop-in">
+                    <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center kid-shadow relative overflow-hidden border-4 border-white">
+                        <div className="text-8xl mb-4 animate-bounce-slow">{image}</div>
+                        
+                        <div className="flex justify-center space-x-2 mb-4">
+                            {[1, 2, 3].map(s => (
+                                <i key={s} className={`ph-fill ph-star text-5xl ${s <= stars ? 'text-brand-yellow animate-pulse' : 'text-gray-200'}`}></i>
+                            ))}
+                        </div>
+
+                        <h2 className={`text-3xl font-display font-bold mb-2 ${color}`}>{message}</h2>
+                        
+                        <div className="bg-gray-100 rounded-2xl p-4 mb-8">
+                            <p className="text-gray-500 font-bold mb-1">Kết quả bài làm</p>
+                            <p className="text-5xl font-display font-bold text-brand-blue">{score} <span className="text-2xl text-gray-400">/ {total}</span></p>
+                        </div>
+
+                        <div className="flex flex-col space-y-3">
+                            <button onClick={onRetry} className="bg-brand-blue hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-2xl kid-shadow btn-press text-xl flex items-center justify-center space-x-2">
+                                <i className="ph-bold ph-arrow-counter-clockwise text-2xl"></i>
+                                <span>Làm Lại</span>
+                            </button>
+                            <button onClick={onHome} className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-4 px-6 rounded-2xl kid-shadow btn-press text-xl flex items-center justify-center space-x-2">
+                                <i className="ph-bold ph-house text-2xl"></i>
+                                <span>Trang Chủ</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [view, setView] = useState('home'); 
+            const [currentUnit, setCurrentUnit] = useState(null);
+            const [currentLesson, setCurrentLesson] = useState(null);
+            const [quizResult, setQuizResult] = useState({ score: 0, total: 0 });
+
+            const goHome = () => { setView('home'); setCurrentUnit(null); setCurrentLesson(null); };
+            const selectUnit = (unit) => { setCurrentUnit(unit); setView('unit'); };
+            const selectLesson = (lesson, mode) => { setCurrentLesson(lesson); setView(mode); };
+            const finishQuiz = (score, total) => { setQuizResult({score, total}); setView('result'); };
+
+            return (
+                <div className="app-container font-sans text-gray-800">
+                    {view === 'home' && <HomePage onSelectUnit={selectUnit} />}
+                    {view === 'unit' && <UnitPage unit={currentUnit} onBack={goHome} onSelectLesson={selectLesson} />}
+                    {view === 'learn' && <LearnPage lesson={currentLesson} onBack={() => setView('unit')} onGoToQuiz={() => setView('quiz')} />}
+                    {view === 'quiz' && <QuizPage lesson={currentLesson} onBack={() => setView('unit')} onFinish={finishQuiz} />}
+                    {view === 'result' && <ResultPage score={quizResult.score} total={quizResult.total} onRetry={() => setView('quiz')} onHome={goHome} />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
